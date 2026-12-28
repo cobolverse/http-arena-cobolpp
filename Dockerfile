@@ -3,7 +3,7 @@ FROM rust:1-slim-trixie AS tool
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
-ARG COBOLPP_REV=581f2d6b31b7a5052254fc286877abf8e31373a6
+ARG COBOLPP_REV=4e463c79b01164423d32ed923d83eca43b7cd89f
 RUN cargo install -q --git https://github.com/cobolverse/cobolpp --rev $COBOLPP_REV --root /tool
 
 FROM ubuntu:26.04 AS build
