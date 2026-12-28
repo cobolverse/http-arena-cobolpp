@@ -3,6 +3,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   pot:
     runs-on: ubuntu-24.04
@@ -11,10 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reference pot, GnuCOBOL 3.2
         run: tests/check.sh reference/Dockerfile pot-reference reference.txt
-      - name: Entry pot, cobolpp
+      - name: Entry pot, COBOL++ (cobolpp)
         run: tests/check.sh Dockerfile pot-entry entry.txt
       - name: Same answers as GnuCOBOL, byte for byte
-        run: diff -u reference.txt entry.txt && echo "$(wc -l < entry.txt) answers match"
+        run: |
+          diff -u reference.txt entry.txt && echo "$(wc -l < entry.txt) answers match"
+          diff -u reference.txt.edge entry.txt.edge && echo "$(wc -l < entry.txt.edge) odd connections match"
       - name: Speed on this runner (rough, wrk)
         continue-on-error: true
         run: |
@@ -22,4 +26,4 @@ jobs:
           echo "| pot | requests/s |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
           tests/bench.sh pot-reference "GnuCOBOL 3.2 (reference)"
-          tests/bench.sh pot-entry "cobolpp"
+          tests/bench.sh pot-entry "COBOL++ (cobolpp)"
